@@ -1,0 +1,7 @@
+FROM python:3.12-slim
+WORKDIR /sandbox
+RUN pip install --no-cache-dir pytest requests
+RUN useradd -m runner
+USER runner
+# Test files are bind-mounted at container run time (see executor.py),
+# not baked into the image, so no rebuild is needed per test run.

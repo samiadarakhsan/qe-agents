@@ -1,0 +1,47 @@
+[
+  {
+    "bug_id": "BUG-1",
+    "endpoint": "POST /tasks",
+    "severity": "P2",
+    "type": "Boundary Validation",
+    "description": "The API silently accepts a `priority` value outside the intended 1-5 range (e.g. 999 or -5) with no validation, corrupting data quietly rather than rejecting it.",
+    "real_vs_flaky": "real, deterministic",
+    "root_cause": "app/sut.py:create_task"
+  },
+  {
+    "bug_id": "BUG-2",
+    "endpoint": "GET /tasks",
+    "severity": "P1",
+    "type": "Boundary / Off-by-one",
+    "description": "Pagination slicing uses `offset + limit - 1` instead of `offset + limit`, silently dropping the last item of every page.",
+    "real_vs_flaky": "real, deterministic",
+    "root_cause": "app/sut.py:list_tasks"
+  },
+  {
+    "bug_id": "BUG-3",
+    "endpoint": "PATCH /tasks/{id}/complete",
+    "severity": "P3",
+    "type": "Functional / Idempotency",
+    "description": "Completing an already-completed task returns a 409 error instead of a graceful no-op, violating expected idempotent behavior for a state-setting endpoint.",
+    "real_vs_flaky": "real, deterministic",
+    "root_cause": "app/sut.py:complete_task"
+  },
+  {
+    "bug_id": "BUG-4",
+    "endpoint": "DELETE /tasks/{id}",
+    "severity": "P0",
+    "type": "Flaky-Looking Data Integrity Bug",
+    "description": "Roughly 1-in-6 delete requests (about 17%) return a 204 success response but the record is never actually removed from storage — a real, deterministic data-integrity bug disguised as random flakiness.",
+    "real_vs_flaky": "real, but appears flaky (~17% failure rate)",
+    "root_cause": "app/sut.py:delete_task"
+  },
+  {
+    "bug_id": "BUG-5",
+    "endpoint": "POST /tasks",
+    "severity": "P1",
+    "type": "Security / Input Sanitization",
+    "description": "The `description` field accepts and stores raw HTML/script tags completely unsanitized. Any frontend that later renders this field without escaping it is exposed to a Stored XSS vulnerability. The bug is the missing sanitization at the API boundary.",
+    "real_vs_flaky": "real, deterministic",
+    "root_cause": "app/sut.py:create_task"
+  }
+]

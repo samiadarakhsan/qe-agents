@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+WORKDIR /app
+RUN pip install --no-cache-dir fastapi uvicorn "pydantic[email]"
+COPY app/sut.py .
+# Runs as non-root by default in slim images' python user isn't set up,
+# so create one explicitly rather than relying on image defaults.
+RUN useradd -m sutuser
+USER sutuser
+EXPOSE 8000
+CMD ["uvicorn", "sut:app", "--host", "0.0.0.0", "--port", "8000"]
