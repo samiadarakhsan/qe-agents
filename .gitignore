@@ -6,3 +6,4 @@ __pycache__/
 _sandbox/.pytest_cache/
 .DS_Store
 .claude/
+INTERVIEW_TALKING_POINTS.md
